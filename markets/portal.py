@@ -18,7 +18,6 @@ async def get_new_listings():
             data = await resp.json()
 
     results = data["results"]
-
     listings = []
 
     for nft in results:
@@ -27,35 +26,14 @@ async def get_new_listings():
             if a["type"] == "model"
         )
 
-        backdrop = next(
-            a["value"] for a in nft["attributes"]
-            if a["type"] == "backdrop"
-        )
-
         listings.append({
             "id": nft["id"],
             "name": nft["name"],
             "price": float(nft["price"]),
             "floor_gift": float(nft["floor_price"]),
             "model": model,
-            "backdrop": backdrop,  # ⬅️ ВАЖНО
             "market": "Portal",
             "photo": nft["photo_url"]
-        })8
-
-    return listings
-def enrich(listings):
-    by_model = {}
-
-    for item in listings:
-        by_model.setdefault(item["model"], []).append(item)
-
-    for model, items in by_model.items():
-        floor_model = min(i["price"] for i in items)
-        liquidity = len(items)
-
-        for i in items:
-            i["floor_model"] = floor_model
-            i["liquidity"] = liquidity
+        })
 
     return listings
